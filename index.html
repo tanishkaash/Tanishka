@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MILDLY. — Unhelpful Fake Merch Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="site-shell">
+    <!-- Subtle non-blocking toast stack (replaces browser alert() completely) -->
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- PART 1: Header with unhelpful sort/filter controls -->
+    <header class="site-header" id="top-header">
+      <div class="header-top">
+        <div class="brand-lockup">
+          <svg class="brand-mark" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+            <rect x="2" y="2" width="36" height="36" fill="#161616" />
+            <circle cx="14" cy="17" r="2.6" fill="#f4f1ea" />
+            <circle cx="26" cy="17" r="2.6" fill="#f4f1ea" />
+            <line x1="12" y1="26" x2="28" y2="25" stroke="#d9480f" stroke-width="3" stroke-linecap="square" />
+          </svg>
+          <div>
+            <div class="brand-wordmark">MILDLY<span class="brand-dot">.</span></div>
+            <p class="brand-tagline">Fake merch you didn't ask for, sold awkwardly. Always ₹0 at checkout.</p>
+          </div>
+        </div>
+
+        <div class="header-status-group">
+          <span class="fake-badge" title="No payments, no real brands, no real shipping">
+            DEMO STORE · ₹0 CHECKOUT
+          </span>
+          <button
+            type="button"
+            id="mobile-bag-toggle"
+            class="bag-toggle-btn"
+            aria-expanded="false"
+            aria-controls="shopping-bag-panel"
+          >
+            <span class="bag-toggle-label">Bag</span>
+            <span id="header-bag-count" class="bag-count-pill">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unhelpful sort & filter toolbar -->
+      <div class="controls-bar" role="region" aria-label="Unhelpful sort and filter controls">
+        <div class="control-group sort-group">
+          <label for="sort-select" class="control-label">Order things by</label>
+          <select id="sort-select" class="control-select">
+            <option value="least-popular">Sort by Least Popular</option>
+            <option value="vowel-density">Sort by Vowel Count (High → Low)</option>
+            <option value="third-letter">Sort by 3rd Letter (A → Z)</option>
+            <option value="price-high">Price: Most Regrettable First</option>
+            <option value="price-low">Price: Least Impressive First</option>
+            <option value="emotional-weight">Sort by Emotional Weight</option>
+          </select>
+        </div>
+
+        <div class="control-group search-group">
+          <label for="unhelpful-search" class="control-label">Find something</label>
+          <input
+            type="text"
+            id="unhelpful-search"
+            class="control-input"
+            placeholder="Search by SKU you don't know (e.g. MLD-004)"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="control-group filter-group">
+          <span class="control-label">Unhelpful filters</span>
+          <div class="filter-pills" role="group" aria-label="Filter merch">
+            <button type="button" class="filter-pill is-active" data-filter="all">Whatever's Here</button>
+            <button type="button" class="filter-pill" data-filter="beige">Roughly Beige</button>
+            <button type="button" class="filter-pill" data-filter="pocket">Pocket-Sized (Maybe)</button>
+            <button type="button" class="filter-pill" data-filter="corners">Has Corners</button>
+            <button type="button" class="filter-pill" data-filter="expensive">Too Much (₹1,000+)</button>
+            <button type="button" class="filter-pill" data-filter="washable">Probably Washable</button>
+            <button type="button" class="filter-pill filter-pill-chaos" data-filter="none">Show Nothing</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sort-commentary-bar">
+        <p id="sort-commentary" class="sort-commentary">
+          Currently sorted by <strong>Least Popular</strong> — celebrating things nobody clicked on.
+        </p>
+        <button type="button" id="reset-filters-btn" class="inline-reset-btn">
+          Restore Default Confusion
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-column workspace: Product Grid + Connected Shopping Bag Panel -->
+    <main class="store-layout">
+      <!-- PART 2: Grid of 6 merch cards with awkward layouts & tricky Add to Bag buttons -->
+      <section class="catalog-section" aria-labelledby="catalog-heading">
+        <div class="catalog-header">
+          <h1 id="catalog-heading" class="catalog-title">
+            Slightly Uncooperative Goods
+          </h1>
+          <span id="visible-count-label" class="catalog-meta">6 of 6 objects displayed</span>
+        </div>
+
+        <div id="product-grid" class="product-grid" role="list">
+          <!-- Rendered by app.js -->
+        </div>
+
+        <div id="empty-catalog-state" class="empty-catalog-state" hidden>
+          <p class="empty-eyebrow">FILTER SUCCESS</p>
+          <h2>Congratulations, nothing matched your standards.</h2>
+          <p>Even our least popular mug politely walked away.</p>
+          <button type="button" id="undo-empty-filter-btn" class="btn btn-dark">
+            Undo My Poor Choices
+          </button>
+        </div>
+      </section>
+
+      <!-- PART 3: Interactive Shopping Bag Panel with backwards / fussy quantity & coupon controls -->
+      <aside
+        id="shopping-bag-panel"
+        class="bag-panel"
+        aria-labelledby="bag-heading"
+      >
+        <div class="bag-panel-header">
+          <div>
+            <p class="bag-eyebrow">PART 3 · LIVE PANEL</p>
+            <h2 id="bag-heading" class="bag-title">
+              Shopping Bag
+              <span id="bag-roman-count" class="bag-roman" title="Quantity in Roman numerals">(0)</span>
+            </h2>
+          </div>
+          <button
+            type="button"
+            id="mobile-bag-close"
+            class="bag-close-btn"
+            aria-label="Close shopping bag"
+          >
+            ✕
+          </button>
+        </div>
+
+        <p class="bag-hint">
+          Note: Quantity buttons are <strong>backwards</strong> on purpose (<code>+</code> left, <code>−</code> right).
+        </p>
+
+        <!-- Empty state -->
+        <div id="bag-empty-state" class="bag-empty-state">
+          <div class="bag-empty-icon" aria-hidden="true">∅</div>
+          <p>Your bag currently holds nothing but mild hesitation.</p>
+          <button type="button" id="quick-fill-bag-btn" class="btn btn-outline btn-sm">
+            Add 2 Random Regrets
+          </button>
+        </div>
+
+        <!-- Bag item list -->
+        <ul id="bag-items-list" class="bag-items-list" hidden>
+          <!-- Rendered by app.js -->
+        </ul>
+
+        <!-- Fussy coupon box -->
+        <div class="coupon-box">
+          <label for="coupon-input" class="coupon-label">
+            Fussy Coupon Code <span class="coupon-req">(try ALL CAPS)</span>
+          </label>
+          <div class="coupon-row">
+            <input
+              type="text"
+              id="coupon-input"
+              class="control-input coupon-input"
+              placeholder="e.g. PLEASE100"
+              autocomplete="off"
+              maxlength="20"
+            />
+            <button type="button" id="apply-coupon-btn" class="btn btn-outline btn-sm">
+              Beg
+            </button>
+          </div>
+          <p id="coupon-feedback" class="coupon-feedback" aria-live="polite"></p>
+          <div class="coupon-hints">
+            <span>Leaked fake codes:</span>
+            <button type="button" class="hint-chip" data-code="PLEASE100">PLEASE100</button>
+            <button type="button" class="hint-chip" data-code="NOPE10">NOPE10</button>
+            <button type="button" class="hint-chip" data-code="REVERSE">REVERSE</button>
+            <button type="button" class="hint-chip" data-code="STILLFREE">STILLFREE</button>
+          </div>
+        </div>
+
+        <!-- Fussy optional box toggle -->
+        <label class="bubblewrap-toggle">
+          <input type="checkbox" id="bubblewrap-checkbox" />
+          <span>
+            Opt out of imaginary bubble wrap
+            <small>(adds a ₹49 "Air Inside Box" fee until checkout waives it)</small>
+          </span>
+        </label>
+
+        <!-- Price breakdown -->
+        <div class="bag-totals">
+          <div class="total-row">
+            <span>Pretend Subtotal</span>
+            <span id="subtotal-amount">₹0</span>
+          </div>
+          <div class="total-row">
+            <span>Air Inside Box Fee</span>
+            <span id="fee-amount">₹0</span>
+          </div>
+          <div class="total-row" id="coupon-row-summary" hidden>
+            <span id="coupon-summary-label">Coupon Adjustment</span>
+            <span id="coupon-summary-amount">₹0</span>
+          </div>
+          <div class="total-row total-row-grand">
+            <span>Bag Estimate</span>
+            <span id="bag-total-amount">₹0</span>
+          </div>
+          <p class="checkout-note">
+            No real money is ever charged. The 3-step checkout always ends at <strong>₹0</strong>.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          id="open-checkout-btn"
+          class="btn btn-accent checkout-launch-btn"
+          disabled
+        >
+          Begin 3-Step Fake Checkout
+        </button>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        <strong>MILDLY.</strong> is a fictional single-page parody store built for fun.
+        Zero real payments · Zero real brand logos · Zero browser <code>alert()</code> pop-ups · Zero flashing visuals.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Backdrop for mobile bag drawer -->
+  <div id="bag-backdrop" class="bag-backdrop" hidden></div>
+
+  <!-- PART 4: 3-Step In-Page Checkout Pop-Up Chain + ₹0 Fake Order Receipt -->
+  <div
+    id="checkout-modal-overlay"
+    class="modal-overlay"
+    hidden
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="modal-card" id="checkout-modal-card">
+      <!-- Progress header (hidden on receipt) -->
+      <div id="modal-stepper" class="modal-stepper">
+        <div class="stepper-track" aria-label="Checkout progress">
+          <span class="step-dot is-active" data-step-dot="1">1. Intent</span>
+          <span class="step-line"></span>
+          <span class="step-dot" data-step-dot="2">2. Pretend Pay</span>
+          <span class="step-line"></span>
+          <span class="step-dot" data-step-dot="3">3. Final Sigh</span>
+        </div>
+        <button type="button" id="modal-x-close" class="modal-close-x" aria-label="Close checkout">
+          ✕
+        </button>
+      </div>
+
+      <!-- STEP 1 OF 3 -->
+      <div id="checkout-step-1" class="checkout-step">
+        <p class="step-kicker">STEP 1 OF 3 · BUTTONS: CONFIRM LEFT / CANCEL RIGHT</p>
+        <h2 id="modal-title" class="modal-heading">Confirm Your Mild Intentions</h2>
+        <p class="modal-sub">
+          Choose how enthusiastically we should pretend to ship <strong id="step1-item-count">0 items</strong>.
+        </p>
+
+        <fieldset class="choice-fieldset">
+          <legend class="sr-only">Fake shipping speed</legend>
+          <label class="choice-option">
+            <input type="radio" name="delivery" value="Whenever I Remember" checked />
+            <span class="choice-text">
+              <strong>Whenever I Remember</strong>
+              <small>Arrives in approximately 3 to ∞ imaginary days.</small>
+            </span>
+            <span class="choice-price">₹0</span>
+          </label>
+          <label class="choice-option">
+            <input type="radio" name="delivery" value="Imaginary Carrier Pigeon" />
+            <span class="choice-text">
+              <strong>Imaginary Carrier Pigeon</strong>
+              <small>Bird is currently on lunch break.</small>
+            </span>
+            <span class="choice-price">₹0</span>
+          </label>
+          <label class="choice-option">
+            <input type="radio" name="delivery" value="Hand-Delivered by Sigh" />
+            <span class="choice-text">
+              <strong>Hand-Delivered by Sigh</strong>
+              <small>Slightly dramatic, completely fictional.</small>
+            </span>
+            <span class="choice-price">₹0</span>
+          </label>
+        </fieldset>
+
+        <p class="swap-warning">
+          Watch carefully: <strong>Confirm</strong> and <strong>Cancel</strong> swap places across the 3 steps.
+        </p>
+
+        <div class="modal-actions actions-step-1">
+          <button type="button" class="btn btn-quiet" data-action="to-step-2">
+            Confirm Step 1 →
+          </button>
+          <button type="button" class="btn btn-danger-bold" data-action="cancel-checkout">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2 OF 3 (Buttons SWAPPED!) -->
+      <div id="checkout-step-2" class="checkout-step" hidden>
+        <p class="step-kicker kicker-swapped">STEP 2 OF 3 · SWAPPED! CANCEL LEFT / CONFIRM RIGHT</p>
+        <h2 class="modal-heading">Select a Non-Existent Payment Method</h2>
+        <p class="modal-sub">
+          Zero real payments. No card numbers, no UPI, no bank data — pick a pretend currency instead.
+        </p>
+
+        <fieldset class="choice-fieldset">
+          <legend class="sr-only">Fake payment method</legend>
+          <label class="choice-option">
+            <input type="radio" name="payment" value="Virtual Goodwill" checked />
+            <span class="choice-text">
+              <strong>Virtual Goodwill</strong>
+              <small>Accepted nowhere, charged at ₹0.</small>
+            </span>
+            <span class="choice-price">₹0</span>
+          </label>
+          <label class="choice-option">
+            <input type="radio" name="payment" value="Monopoly-Adjacent Coins" />
+            <span class="choice-text">
+              <strong>Monopoly-Adjacent Coins</strong>
+              <small>Strictly paper-thin credibility.</small>
+            </span>
+            <span class="choice-price">₹0</span>
+          </label>
+          <label class="choice-option">
+            <input type="radio" name="payment" value="Promise to Drink Water" />
+            <span class="choice-text">
+              <strong>Promise to Drink Water</strong>
+              <small>Honestly the best deal here.</small>
+            </span>
+            <span class="choice-price">₹0</span>
+          </label>
+        </fieldset>
+
+        <label class="modal-check-row">
+          <input type="checkbox" id="fake-ack-checkbox" />
+          <span>I acknowledge this is a fake store and ₹0 real money is involved.</span>
+        </label>
+        <p id="step2-error" class="inline-form-error" aria-live="polite"></p>
+
+        <div class="modal-actions actions-step-2">
+          <button type="button" class="btn btn-danger-bold" data-action="cancel-checkout">
+            Cancel
+          </button>
+          <button type="button" class="btn btn-quiet" data-action="to-step-3">
+            Confirm Step 2 →
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3 OF 3 (Buttons SWAPPED BACK!) -->
+      <div id="checkout-step-3" class="checkout-step" hidden>
+        <p class="step-kicker">STEP 3 OF 3 · SWAPPED AGAIN! CONFIRM LEFT / CANCEL RIGHT</p>
+        <h2 class="modal-heading">Final Regret Checkpoint</h2>
+        <p class="modal-sub">
+          Our fake generosity department just waived 100% of your pretend bill.
+        </p>
+
+        <div id="step3-summary" class="step3-summary">
+          <!-- Filled dynamically -->
+        </div>
+
+        <div class="initials-row">
+          <label for="fake-initials-input">Sign your fake initials (optional)</label>
+          <input
+            type="text"
+            id="fake-initials-input"
+            class="control-input initials-input"
+            placeholder="e.g. MEH"
+            maxlength="8"
+          />
+        </div>
+
+        <p class="swap-warning">
+          Left button completes your <strong>₹0 fake order</strong>. Right button backs out completely.
+        </p>
+
+        <div class="modal-actions actions-step-3">
+          <button type="button" class="btn btn-accent" data-action="complete-order">
+            Confirm ₹0 Fake Order
+          </button>
+          <button type="button" class="btn btn-text-cancel" data-action="cancel-checkout">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- RECEIPT VIEW: ₹0 Fake Order Receipt with Reset Store button -->
+      <div id="checkout-receipt" class="receipt-wrapper" hidden>
+        <div class="receipt-paper" id="receipt-paper">
+          <div class="receipt-brand">
+            <span class="receipt-logo-word">MILDLY.</span>
+            <p>FAKE RECEIPT · NOT A TAX INVOICE</p>
+            <p id="receipt-order-meta">ORDER #MLD-000-404</p>
+          </div>
+
+          <hr class="receipt-dash" />
+
+          <div class="receipt-meta-grid">
+            <span>DATE</span><span id="receipt-date">—</span>
+            <span>DELIVERY</span><span id="receipt-delivery">—</span>
+            <span>PAID VIA</span><span id="receipt-payment">—</span>
+            <span>COUPON</span><span id="receipt-coupon">None</span>
+            <span>SIGNED</span><span id="receipt-initials">—</span>
+          </div>
+
+          <hr class="receipt-dash" />
+
+          <ul id="receipt-items-list" class="receipt-items">
+            <!-- Rendered by app.js -->
+          </ul>
+
+          <hr class="receipt-dash" />
+
+          <div class="receipt-totals">
+            <div class="receipt-line">
+              <span>Original Pretend Value</span>
+              <span id="receipt-original-total" class="strikethrough">₹0</span>
+            </div>
+            <div class="receipt-line">
+              <span>Fake Store Courtesy Waiver</span>
+              <span id="receipt-waiver-amount">-₹0</span>
+            </div>
+            <div class="receipt-line receipt-grand">
+              <span>TOTAL CHARGED</span>
+              <span>₹0</span>
+            </div>
+          </div>
+
+          <div class="receipt-barcode-wrap" aria-hidden="true">
+            <svg id="receipt-barcode" viewBox="0 0 240 42" width="240" height="42"></svg>
+            <span class="receipt-barcode-num">0000 0000 0000 0000</span>
+          </div>
+
+          <p class="receipt-footer-note">
+            Thank you for purchasing absolutely nothing.<br />
+            Please keep this receipt nowhere.
+          </p>
+        </div>
+
+        <div class="receipt-actions">
+          <button type="button" id="reset-store-btn" class="btn btn-dark receipt-reset-btn">
+            Reset Store
+          </button>
+          <button type="button" id="close-receipt-only-btn" class="btn btn-outline">
+            Admire Store Again
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
